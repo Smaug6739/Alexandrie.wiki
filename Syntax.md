@@ -1,4 +1,4 @@
-```
+<pre>
 # Titre niveau 1
 ## Titre niveau 2
 ### Titre niveau 3
@@ -82,8 +82,8 @@ $\text{Ceci est un bloc mathématique: } f(x) = ax^2+bx+c$
 
 ```javascript
 const hello = "Hello world";
-\`\`\`
+```
 
 > Note: ce contenu est une note (comme une citation)
 >> Note / citation de niveau 2
-```
+</pre>
