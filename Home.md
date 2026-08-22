@@ -37,7 +37,9 @@ Once the containers are running:
 - Backend API → http://localhost:8201
 - Object Storage (RustFS) → http://localhost:9000
 
-_Note: No default account is created. You can register a new user directly from the frontend._
+> [!NOTE]
+> No default account is created. You can register a new user directly from the frontend.  
+> If you want to make it admin of application, add the account ID to the `ADMIN_ACCOUNTS` variable.
 
 ## Configuration (Environment Variables)
 
@@ -71,12 +73,18 @@ These variables define how clients (browsers) reach your services.
 ```env
 CONFIG_DISABLE_LANDING=false
 CONFIG_DISABLE_SIGNUP=false
+CONFIG_DISABLE_NATIVE_LOGIN=false
+CONFIG_OIDC_PROVIDER_AUTO_REDIRECT=""
+CONFIG_HIDE_NATIVE_LOGIN_FORM=false
 ```
 
 These variables control specific features of the application (useful for private deployments, internal tools etc.).
 
 - `CONFIG_DISABLE_LANDING`: If set to `true`, the landing page is disabled, and users are redirected to the login page. The default is `false`.
 - `CONFIG_DISABLE_SIGNUP`: If set to `true`, new user registrations are disabled (in frontend + backend for security). The default is `false`.
+- `CONFIG_DISABLE_NATIVE_LOGIN`: If set to `true`, the native username/password login method is disabled. This is useful if you want to enforce OIDC or other external authentication methods. The default is `false`.
+- `CONFIG_HIDE_NATIVE_LOGIN_FORM`: If set to `true`, the native username/password login method is hidden. This is useful if you want to enforce OIDC or other external authentication methods but without setting up `CONFIG_OIDC_PROVIDER_AUTO_REDIRECT`. The default is `false`. Recommended to use in conjunction with `CONFIG_DISABLE_NATIVE_LOGIN`.
+- `CONFIG_OIDC_PROVIDER_AUTO_REDIRECT`: Provide a string that matches the provider name of one of your OIDC providers, if provided the user is automatically redirected to the OIDC login when landing on the login page.
 
 ### 3. Backend API — Runtime & Security
 
@@ -85,6 +93,7 @@ BACKEND_EXTERNAL_PORT=8201
 COOKIE_DOMAIN=localhost:8200
 ALLOW_UNSECURE=true
 JWT_SECRET=your-secure-jwt-secret-key-change-this-in-production
+ADMIN_ACCOUNTS=id1,id2,id3
 ```
 
 These variables configure the backend API service.
@@ -99,6 +108,7 @@ These variables configure the backend API service.
   - If misconfigured, login will appear to work but users will be instantly logged out
 - `ALLOW_UNSECURE`: If set to `true`, HTTP connections are allowed (useful for local and dev). In production, it is recommended to set this to `false` to enforce HTTPS.
 - `JWT_SECRET`: Secret key used to sign JWT tokens. You should change this to a random long string correcly generated (with openssl or similar) in production for security. Changing this value will invalidate all existing sessions.
+- `ADMIN_ACCOUNTS`: Comma-separated list of user IDs that should have admin privileges (e.g., `1,2,3`). Optional.
 
 ### 4. Database — MySQL
 
@@ -142,6 +152,7 @@ These variables configure the RustFS object storage service.
 SMTP_HOST=
 SMTP_MAIL=
 SMTP_PASSWORD=
+SMTP_MAIL_FROM= # Optional
 ```
 
 Used only for password reset emails. Leave empty to disable email features (default).
@@ -149,6 +160,7 @@ Used only for password reset emails. Leave empty to disable email features (defa
 - `SMTP_HOST`: The SMTP server host.
 - `SMTP_MAIL`: The email address used to send emails.
 - `SMTP_PASSWORD`: The password for the SMTP email account.
+- `SMTP_MAIL_FROM` The email adress used to send messages (optional, default same as `SMTP_MAIL`)
 
 ### 7. Frontend — Nuxt
 
@@ -238,7 +250,8 @@ MINIO_CA_PATH=/path/to/ca-certificate.pem
 - This CA will be added to the system trust store used by the S3 client
 - This is the recommended and secure way to handle internal PKI
 
-_Note: if you are using docker containers, you must mount this file into the backend container using a volume in `docker-compose.yml`._
+> [!NOTE]
+> if you are using docker containers, you must mount this file into the backend container using a volume in `docker-compose.yml`.
 
 _TLS Verification Bypass (Not Recommended)_
 
@@ -251,9 +264,9 @@ This option disables TLS certificate verification while still using HTTPS.
 - The connection remains encrypted
 - Certificate validation (CA + hostname) is skipped
 
-⚠️ Security warning  
-This option should only be used for:
-
-- temporary debugging
-- local testing environments
-- It is not recommended for production use.
+> [!WARNING]
+> This option should only be used for:
+>
+> - temporary debugging
+> - local testing environments
+> - It is not recommended for production use.
